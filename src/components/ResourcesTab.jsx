@@ -1,7 +1,26 @@
-import { useState, useEffect, useMemo } from 'react'
-import { supabase } from '../lib/supabase'
+import { useState, useMemo } from 'react'
 import { timeAgo } from '../lib/constants'
 import { Tag, Pill } from './Shared'
+
+// Static example posts — no Supabase reads, no writes
+const EXAMPLE_POSTS = [
+  { id: 1, type: 'offer', title: 'Winter coats — all sizes',
+    body: 'Cleaned out my closet. ~15 coats from kids S to adult XL. Free, DM me.',
+    author: 'juniper_w', created_at: new Date(Date.now() - 2*3600*1000).toISOString(),
+    tags: ['clothing','winter'] },
+  { id: 2, type: 'need', title: 'Need a working laptop',
+    body: "Starting a coding bootcamp next month, can't afford hardware. Any condition considered.",
+    author: 'tomas_r', created_at: new Date(Date.now() - 5*3600*1000).toISOString(),
+    tags: ['tech','education'] },
+  { id: 3, type: 'offer', title: 'Baby gear — stroller, bouncer, playmat',
+    body: 'Kid is 2. Everything in good shape, just sitting in storage. Pickup preferred.',
+    author: 'dev_k', created_at: new Date(Date.now() - 2*86400*1000).toISOString(),
+    tags: ['baby','childcare'] },
+  { id: 4, type: 'need', title: 'Twin mattress / bed frame',
+    body: 'Moving into a new place after a rough few months. Anything helps.',
+    author: 'sasha_b', created_at: new Date(Date.now() - 3*86400*1000).toISOString(),
+    tags: ['furniture','housing'] },
+]
 
 function PostCard({ post }) {
   const isOffer = post.type === 'offer'
@@ -33,27 +52,11 @@ function PostCard({ post }) {
 }
 
 export default function ResourcesTab() {
-  const [posts,   setPosts]   = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error,   setError]   = useState(null)
-  const [search,  setSearch]  = useState('')
-  const [typeF,   setTypeF]   = useState(null)
-
-  useEffect(() => {
-    supabase
-      .from('posts')
-      .select('*')
-      .eq('channel', 'resources')
-      .order('created_at', { ascending: false })
-      .then(({ data, error }) => {
-        if (error) setError(error.message)
-        else setPosts(data || [])
-        setLoading(false)
-      })
-  }, [])
+  const [search, setSearch] = useState('')
+  const [typeF,  setTypeF]  = useState(null)
 
   const filtered = useMemo(() => {
-    let r = posts
+    let r = EXAMPLE_POSTS
     if (typeF) r = r.filter(p => p.type === typeF)
     if (search.trim()) {
       const q = search.toLowerCase()
@@ -64,38 +67,50 @@ export default function ResourcesTab() {
       )
     }
     return r
-  }, [posts, typeF, search])
+  }, [typeF, search])
 
   return (
     <div>
+      {/* coming soon notice */}
+      <div style={{
+        background: 'var(--bg2)',
+        border: '1px solid #7a4a00',
+        borderLeft: '3px solid #b86a00',
+        borderRadius: 'var(--radius, 3px)',
+        padding: '12px 16px',
+        marginBottom: '18px',
+        fontFamily: 'var(--mono)',
+      }}>
+        <p style={{ color: '#ffd080', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>
+          🚧 Coming soon
+        </p>
+        <p style={{ color: '#a07030', fontSize: '11px', lineHeight: 1.6, margin: 0 }}>
+          Resource Share will let community members post things they're offering or looking for —
+          food, clothing, furniture, gear, and more. Submissions are disabled while the site is in development.
+          The posts below are examples of what this will look like.
+        </p>
+      </div>
+
       <div className="search-wrap">
         <span className="search-icon">⌕</span>
         <input
           className="search-input"
-          placeholder="Search resources..."
+          placeholder="Search example posts..."
           value={search}
           onChange={e => setSearch(e.target.value)}
         />
       </div>
       <div className="filter-row">
-        <Pill label="All"         active={!typeF}           onClick={() => setTypeF(null)} />
-        <Pill label="✓ Offering"  active={typeF === 'offer'} color="#4aaa88"
+        <Pill label="All"        active={!typeF}            onClick={() => setTypeF(null)} />
+        <Pill label="✓ Offering" active={typeF === 'offer'} color="#4aaa88"
           onClick={() => setTypeF(f => f === 'offer' ? null : 'offer')} />
-        <Pill label="⟳ Seeking"   active={typeF === 'need'}  color="#e08050"
+        <Pill label="⟳ Seeking"  active={typeF === 'need'}  color="#e08050"
           onClick={() => setTypeF(f => f === 'need'  ? null : 'need')} />
       </div>
-      <div className="count">{filtered.length} post{filtered.length !== 1 ? 's' : ''}</div>
-
-      {loading && <div className="loading">Loading...</div>}
-      {error   && <div className="error-msg">Error: {error}</div>}
-      {!loading && !error && filtered.length === 0 && (
-        <div className="empty">Nothing here yet.</div>
-      )}
-      {!loading && (
-        <div className="cards-list">
-          {filtered.map(p => <PostCard key={p.id} post={p} />)}
-        </div>
-      )}
+      <div className="count">{filtered.length} example post{filtered.length !== 1 ? 's' : ''}</div>
+      <div className="cards-list">
+        {filtered.map(p => <PostCard key={p.id} post={p} />)}
+      </div>
     </div>
   )
 }
