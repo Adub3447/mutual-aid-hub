@@ -21,7 +21,7 @@ export default function OrgForm({ onClose, onSuccess }) {
     const { error } = await supabase.from('orgs').insert({
       name:     form.name.trim(),
       category: form.category,
-      desc:     form.desc.trim(),
+      description: form.desc.trim(),
       url:      form.url.trim()   || null,
       phone:    form.phone.trim() || null,
       tags:     form.tags.split(',').map(t => t.trim()).filter(Boolean),
